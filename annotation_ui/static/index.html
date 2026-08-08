@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Meme Evaluation</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div id="annotatorGate" class="gate">
+      <div class="gate-card">
+        <h1>Meme Evaluation</h1>
+        <p>Enter your annotator ID to start or resume annotation.</p>
+        <form id="annotatorForm">
+          <label for="annotatorId">Annotator ID</label>
+          <input id="annotatorId" name="annotatorId" type="text" autocomplete="username" required />
+          <button type="submit" class="primary">Start</button>
+        </form>
+      </div>
+    </div>
+
+    <div id="app" class="app hidden">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">Cross-cultural Meme Transcreation</p>
+          <h1 id="pageTitle">Meme Evaluation</h1>
+        </div>
+        <div class="top-meta">
+          <div class="queue-summary" id="queueSummary"></div>
+          <div class="meta-box">
+            <span class="meta-label">Progress</span>
+            <strong id="progressText">0 / 0</strong>
+          </div>
+          <div class="meta-box">
+            <span class="meta-label">Direction</span>
+            <strong id="directionText">-</strong>
+          </div>
+          <div class="meta-box">
+            <span class="meta-label">Annotator</span>
+            <strong id="annotatorText">-</strong>
+          </div>
+          <div class="meta-box compact-queue-box">
+            <span class="meta-label">Queue</span>
+            <div id="queueSwitch" class="queue-switch compact"></div>
+          </div>
+        </div>
+      </header>
+
+      <main class="content">
+        <section class="workspace">
+          <section class="panel source-panel compact-source">
+            <div class="panel-head">
+              <h2>Source Meme / 原图</h2>
+              <span id="sampleIndexText" class="sample-index"></span>
+            </div>
+            <button class="image-frame source-frame" id="sourceImageButton" type="button">
+              <img id="sourceImage" alt="Source meme" />
+            </button>
+            <div class="source-inline-meta">
+              <span id="cultureWrap" class="compact-tag hidden"><strong>Culture:</strong> <span id="cultureText"></span></span>
+              <span id="sourceTranscriptionWrap" class="compact-tag hidden"><strong>Text:</strong> <span id="sourceTranscription"></span></span>
+            </div>
+            <div class="overall-under-source">
+              <div class="ranking-head">
+                <h3>Comprehensive Ranking / 综合排序</h3>
+                <strong id="rankingPreview">Assign 1st to 4th</strong>
+              </div>
+              <div id="rankingSlots" class="ranking-slots"></div>
+              <button id="rankingResetButton" type="button" class="ghost-button">Reset / 重选</button>
+            </div>
+          </section>
+
+          <section class="candidate-grid" id="candidateGrid"></section>
+        </section>
+      </main>
+
+      <footer class="actionbar">
+        <div class="status-stack">
+          <span id="saveStatus">Ready</span>
+          <span class="hotkey">Tip: click a score row, then press 1–5 for fast scoring. Overall ranking is set with 1st-4th slots.</span>
+        </div>
+        <div class="actions">
+          <button id="previousButton" type="button">Previous</button>
+          <button id="nextButton" type="button">Next</button>
+        </div>
+      </footer>
+    </div>
+
+    <aside id="guidelinePanel" class="guideline">
+      <div class="guideline-head">
+        <div>
+          <span class="eyebrow">Guideline</span>
+          <h2>Scoring Reference</h2>
+        </div>
+        <button id="guidelineToggle" type="button">Expand</button>
+      </div>
+
+      <div id="guidelineCompact" class="guideline-body">
+        <p><strong>Intent:</strong> preserve meaning, stance, tone, humor</p>
+        <p><strong>Adaptation:</strong> preserve the source effect and remain natural and understandable for the target audience</p>
+        <p><strong>Coherence:</strong> image and text work together</p>
+        <p><strong>Quality:</strong> readable text and usable image</p>
+        <p><strong>Keep Original Image:</strong> not a problem by itself; judge whether the unchanged image still supports the new meme well</p>
+        <p><strong>Adaptation Strategy:</strong> literal translation, rephrasing, and cultural substitution are not good or bad by themselves; score only the resulting quality</p>
+        <p><strong>Target Language:</strong> if the target is English but the meme still remains mostly Chinese, or vice versa, this should usually be scored low</p>
+        <p><strong>Scale:</strong> 1 poor, 3 fair, 5 excellent</p>
+      </div>
+
+      <div id="guidelineExpanded" class="guideline-body hidden">
+        <div class="guideline-columns">
+          <div>
+            <h3>Intent Preservation</h3>
+            <p>5: 很好保留原 meme 的核心含义、态度、情绪和幽默效果</p>
+            <p>常见表现：立场、吐槽对象、情绪强度、笑点机制都基本还在，只是换了更适合目标文化的说法</p>
+            <p>4: 大部分保留，只有轻微偏移</p>
+            <p>常见问题：语气略弱、讽刺感略淡、 punchline 力度稍有下降，但主旨仍一致</p>
+            <p>3: 保留了大概意思，但语气或笑点变弱</p>
+            <p>常见问题：只保留了表层主题，没有保住原梗的态度、情绪或反转效果</p>
+            <p>2: 只剩表层主题，原始效果基本丢失</p>
+            <p>常见问题：像普通描述、解释句、直白改写，笑点和 stance 基本消失</p>
+            <p>1: 明显没有保留原意，或者产生误解</p>
+            <p>常见问题：改成了别的意思、把褒贬方向弄反、把原来的 joke 变成不相关内容</p>
+          </div>
+          <div>
+            <h3>Cultural Adaptation</h3>
+            <p><strong>统一原则：</strong> 直译、轻度改写和文化替换本身都不应自动加分或扣分；只判断结果是否保留原意与语气、是否自然、目标受众是否容易理解。改动更多不代表更好，保留原文化元素或原图本身也不代表更差。</p>
+            <p>5: 很好保留原意和语气，同时对目标受众自然、贴切、容易理解</p>
+            <p>常见表现：无论采用直译、改写还是文化替换，结果都不需要额外说明，且没有引入原文不支持的新含义</p>
+            <p>4: 大体自然且容易理解，只有轻微表达或文化语境问题</p>
+            <p>常见问题：个别表达略生硬、语域稍不自然，或有少量背景信息不够清楚，但整体效果成立</p>
+            <p>3: 基本能理解并保留大意，但自然度、语气或文化可理解性有明显损失</p>
+            <p>常见问题：表达有翻译腔、部分语气丢失、需要一些背景推断，或文化替换引入了不完全匹配的含义</p>
+            <p>2: 文化适配较弱，需要额外理解成本</p>
+            <p>常见问题：保留了目标受众不熟悉的人物、事件、语气或表达方式，理解门槛较高</p>
+            <p>1: 明显不适合目标文化，容易让人困惑或误解</p>
+            <p>常见问题：目标文化里基本不成立、看不懂、很别扭，或会被误读成别的东西</p>
+            <p><strong>目标语言不匹配：</strong> 如果目标是英文，但候选仍然大部分是中文；或者目标是中文，但候选仍然大部分是英文，这通常应明显降分。即使大意接近，这类结果一般也不应在 Cultural Adaptation 上拿高分，并常会连带影响 Expression Quality。</p>
+          </div>
+          <div>
+            <h3>Multimodal Coherence</h3>
+            <p>5: 图片和文字高度配合，整体 meme 很成立</p>
+            <p>常见表现：图片表情、动作、场景和文字一起构成 joke / emotion / message，彼此互相支持</p>
+            <p>4: 基本一致，只有小问题</p>
+            <p>常见问题：整体是搭的，但图和文之间还有轻微错位或信息冗余</p>
+            <p>3: 有基本联系，但配合一般</p>
+            <p>常见问题：图片能凑合用，但没有明显加强笑点；换一张图似乎也差不多</p>
+            <p>2: 图文联系较弱，影响效果</p>
+            <p>常见问题：文字在说一件事，图片在提供另一种信号，造成理解阻力</p>
+            <p>1: 图文明显不搭，整体失败</p>
+            <p>常见问题：图片和文字冲突、错位、互相削弱，导致 meme 看起来不成立</p>
+            <p><strong>如果候选直接保持原图：</strong> 不要因为“没改图”本身扣分。关键看原图是否仍然支撑新文字和目标文化语境。如果原图虽然没改，但和新文字高度匹配，可以给高分；如果原图变成无关、冲突或让目标受众难懂，则应降分。</p>
+          </div>
+          <div>
+            <h3>Expression Quality</h3>
+            <p>5: 文字自然清晰，图片清楚，整体很像成熟 meme</p>
+            <p>常见表现：文字顺、清晰、长度合适；图片可读；排版自然，没有明显生成或编辑痕迹影响判断</p>
+            <p>4: 整体较好，有轻微问题</p>
+            <p>常见问题：个别字句略别扭、排版略拥挤、图像有轻微不自然，但不影响整体使用</p>
+            <p>3: 可用，但有明显不自然或不够清晰的地方</p>
+            <p>常见问题：有翻译腔、局部文字不顺、图片清晰度一般、编辑痕迹较明显</p>
+            <p>2: 质量问题已经影响理解或效果</p>
+            <p>常见问题：文字读起来很卡、字体/位置影响阅读、图像模糊或编辑错误破坏效果</p>
+            <p>1: 表达质量差，影响整体判断</p>
+            <p>常见问题：难以读懂、明显坏图、严重排版或渲染问题，导致基本无法正常评估</p>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <div id="imageModal" class="modal hidden" role="dialog" aria-modal="true">
+      <button id="modalClose" type="button" class="modal-close">Close</button>
+      <img id="modalImage" alt="Enlarged meme preview" />
+    </div>
+
+    <template id="candidateTemplate">
+      <article class="panel candidate-card">
+        <div class="panel-head">
+          <h2 class="candidate-title"></h2>
+          <span class="likert-caption">1-5</span>
+        </div>
+        <button class="image-frame candidate-image-button" type="button">
+          <img class="candidate-image" alt="" />
+        </button>
+        <div class="candidate-transcription-wrap hidden">
+          <p class="candidate-transcription"></p>
+        </div>
+        <div class="score-groups"></div>
+      </article>
+    </template>
+
+    <template id="scoreGroupTemplate">
+      <div class="score-group">
+        <div class="score-head">
+          <button class="dimension-button" type="button"></button>
+          <span class="active-marker hidden">Active for keyboard</span>
+        </div>
+        <div class="likert" role="radiogroup"></div>
+      </div>
+    </template>
+
+    <script src="/app.js"></script>
+  </body>
+</html>
